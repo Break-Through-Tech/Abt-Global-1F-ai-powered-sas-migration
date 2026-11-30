@@ -13,12 +13,20 @@ class CorrectionResult:
     instructions: str
     repair_prompt: str
 
+class InvalidInstructions(ValueError):
+    """The model's reply is not usable prose instructions. `reply` keeps the rejected text for the run record."""
+
+    def __init__(self, message: str, reply: str = ""):
+        super().__init__(message)
+        self.reply = reply if isinstance(reply, str) else ""
+
+
 def validate_instructions(reply: str) -> str:
     """Instructions must be prose, without code blocks or a replacement script."""
     if not isinstance(reply, str) or not reply.strip():
-        raise ValueError("Correction Agent returned empty instructions")
+        raise InvalidInstructions("Correction Agent returned empty instructions", reply)
     if "```" in reply:
-        raise ValueError("Correction Agent must return prose instructions, not code blocks")
+        raise InvalidInstructions("Correction Agent must return prose instructions, not code blocks", reply)
     # A full valid Python response is not a repair plan.
     import ast
 
@@ -26,7 +34,7 @@ def validate_instructions(reply: str) -> str:
         ast.parse(reply)
     except SyntaxError:
         return reply.strip()
-    raise ValueError("Correction Agent returned Python instead of repair instructions")
+    raise InvalidInstructions("Correction Agent returned Python instead of repair instructions", reply)
 
 
 def validate_feedback(program_id: str, validation: Any) -> Mapping[str, Any]:
@@ -73,7 +81,7 @@ def correct(
         sas_file=program.sas_file,
         sas_code=program.path.read_text(encoding="utf-8", errors="replace"),
         macros=config.MACROS_FILE.read_text(encoding="utf-8", errors="replace"),
-        contract=prompts.RUNTIME_CONTRACT.format(outputs=", ".join(program.outputs)),
+        contract=prompts.runtime_contract(program),
         prior=prompts.format_prior(prior_code or {}),
         analysis=analysis,
         code=code,

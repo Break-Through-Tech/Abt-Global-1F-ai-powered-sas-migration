@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from correction_agent.agent import correct, validate_feedback, validate_instructions
+from correction_agent.agent import InvalidInstructions, correct, validate_feedback, validate_instructions
 
 
 class FakeModel:
@@ -38,6 +38,18 @@ class CorrectionInterfaceTests(unittest.TestCase):
         for reply in ("", "```python\nx = 1\n```", "import pandas as pd\nx = 1"):
             with self.subTest(reply=reply), self.assertRaises(ValueError):
                 validate_instructions(reply)
+
+    def test_rejection_keeps_the_reply(self):
+        reply = "Change the order:\n```python\ndf = df[['freq', 'measure_name']]\n```"
+        with self.assertRaises(InvalidInstructions) as caught:
+            correct("program1", "# failed", self.feedback, llm=FakeModel(reply))
+        self.assertIsInstance(caught.exception, ValueError)
+        self.assertEqual(caught.exception.reply, reply)
+
+    def test_prompt_ends_with_the_prose_reminder(self):
+        model = FakeModel("Reorder the LESS100_MEASURE columns to match the SAS program.")
+        correct("program1", "# failed", self.feedback, llm=model)
+        self.assertIn("Do not use ``` fences", model.messages[1].content.rstrip().splitlines()[-2])
 
     def test_builds_translator_handoff_without_generating_code(self):
         plan = "Compare the output column names and order against the SAS KEEP statement."

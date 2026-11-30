@@ -9,7 +9,7 @@ import os
 
 from sas_agent import config as harness  # loads <repo>/.env
 
-REFERENCE_DIR = harness.REPO_ROOT / "data" / "Project_1" / "SAS Output"  # the SAS results (.sas7bdat)
+REFERENCE_DIR = harness.SAS_RESULTS_DIR  # the SAS results (.sas7bdat)
 
 # Any init_chat_model "provider:model" string; defaults to the translator's model.
 MODEL = os.getenv("VALIDATION_AGENT_MODEL", harness.MODEL)

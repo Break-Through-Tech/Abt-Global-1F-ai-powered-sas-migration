@@ -49,17 +49,20 @@ def column_differences(actual: list[str], expected: list[str]) -> tuple[int, str
 
     parts = []
     if case:
-        parts.append("letter case differs: " + ", ".join(f"expected {e}, got {a}" for e, a in case[:20]))
+        parts.append("letter case differs: " + ", ".join(f"expected {e}, got {a}" for e, a in case[:20])
+                     + ". Use the exact SAS spelling of each column name, including letter case")
     if missing:
         parts.append(f"missing: {_names(missing)}")
     if extra:
         parts.append(f"extra: {_names(extra)}")
     if parts:
         return len(case) + len(missing) + len(extra), "; ".join(parts)
-    first = next(i for i, (a, e) in enumerate(zip(actual, expected)) if a != e)
-    return (sum(a != e for a, e in zip(actual, expected)),
-            f"same columns in a different order; first difference at position {first + 1}: "
-            f"expected {expected[first]}, got {actual[first]}")
+    wrong = [(i, e, a) for i, (a, e) in enumerate(zip(actual, expected)) if a != e]
+    shown = "; ".join(f"position {i + 1}: expected {e}, got {a}" for i, e, a in wrong[:20])
+    more = f"; and {len(wrong) - 20} more positions" if len(wrong) > 20 else ""
+    return (len(wrong),
+            f"same columns in a different order; {len(wrong)} positions differ: {shown}{more}. "
+            "Select the columns in the required order before writing the CSV")
 
 
 def compare_dataset(name: str, py: pd.DataFrame, sas: pd.DataFrame) -> list[Check]:
