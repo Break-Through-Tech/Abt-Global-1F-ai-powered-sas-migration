@@ -95,6 +95,7 @@ def test_column_differences_name_missing_extra_and_case():
     count, detail = column_differences(["PROVIDER_ID", "Score", "extra"], ["PROVIDER_ID", "score", "total"])
     assert count == 3
     assert "expected score, got Score" in detail and "missing: total" in detail and "extra: extra" in detail
+    assert "exact SAS spelling" in detail
     count, detail = column_differences(["b", "a"], ["a", "b"])
     assert count == 2 and "position 1: expected a, got b" in detail
     # Every out-of-place position is named, with the required order, so the fix needs no guessing.

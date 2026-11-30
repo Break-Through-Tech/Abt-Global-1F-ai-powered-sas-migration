@@ -223,3 +223,10 @@ def test_fix_loop_needs_validator_and_corrector():
 def test_undefined_transition_is_an_error():
     with pytest.raises(RuntimeError, match="No transition"):
         route("validate", {"event": "REPAIRED"})
+
+
+def test_contract_enforces_column_order_and_letter_case():
+    from sas_agent import config, prompts
+    contract = prompts.runtime_contract(config.get_program("program2"))
+    assert "Column order is enforced" in contract and "Column letter case is enforced" in contract
+    assert "STAR_2025JUL, NATIONAL_AVERAGE_2025JUL" in contract

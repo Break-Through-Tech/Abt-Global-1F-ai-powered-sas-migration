@@ -8,4 +8,4 @@ Your translations must reproduce the SAS outputs exactly (within floating-point 
 - PROC TRANSPOSE, BY-group processing, RETAIN, FIRST./LAST., MERGE (match-merge by key) semantics;
 - macro variables (%LET, SELECT ... INTO:, CALL SYMPUTX) and macros (%MACRO) must become ordinary Python variables and functions;
 - PROC FASTCLUS (k-means) uses specific seeding and convergence rules -- replicate them, do not substitute sklearn defaults blindly;
-- SAS column names are case-insensitive; keep the casing used in the SAS output.
+- SAS column names are case-insensitive when referenced, but each output column must keep the exact spelling and letter case SAS gives it (see the runtime contract).

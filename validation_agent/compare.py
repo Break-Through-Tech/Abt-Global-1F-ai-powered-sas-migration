@@ -49,7 +49,8 @@ def column_differences(actual: list[str], expected: list[str]) -> tuple[int, str
 
     parts = []
     if case:
-        parts.append("letter case differs: " + ", ".join(f"expected {e}, got {a}" for e, a in case[:20]))
+        parts.append("letter case differs: " + ", ".join(f"expected {e}, got {a}" for e, a in case[:20])
+                     + ". Use the exact SAS spelling of each column name, including letter case")
     if missing:
         parts.append(f"missing: {_names(missing)}")
     if extra:
