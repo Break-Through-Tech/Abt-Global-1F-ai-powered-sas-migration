@@ -27,6 +27,8 @@ MODEL = os.getenv("SAS_AGENT_MODEL", "google_genai:gemini-3.8-flash")
 MAX_CORRECTIONS = 3
 MAX_NO_IMPROVEMENT = 2
 
+# Tries per correction when the Correction agent's reply is rejected (e.g. it contains code blocks).
+CORRECTION_TRIES = 2
 
 @dataclass(frozen=True)
 class SasProgram:

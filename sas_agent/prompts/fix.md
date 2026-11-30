@@ -48,3 +48,6 @@ Redacted validation feedback:
 
 Previous attempt ranks (lower is better):
 {history}
+
+Reply with the repair plan only, in plain prose. Do not use ``` fences or quote code blocks:
+refer to code by file and line number, and name columns or variables inline.

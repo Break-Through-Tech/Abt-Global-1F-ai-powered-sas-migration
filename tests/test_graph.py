@@ -49,6 +49,24 @@ class FakeCorrector:
         return f"REPAIR PROMPT for {code.strip()}"
 
 
+class RejectingCorrector(FakeCorrector):
+    """Rejects its first `rejections` replies the way the Correction agent does, then succeeds."""
+
+    def __init__(self, rejections):
+        super().__init__()
+        self.rejections = rejections
+
+    def __call__(self, program_id, code, validation, *, analysis, prior_code, history):
+        if self.rejections:
+            self.rejections -= 1
+            self.calls.append({"code": code, "rejected": True})
+            from correction_agent import InvalidInstructions
+            raise InvalidInstructions("Correction Agent must return prose instructions, not code blocks",
+                                      "Fix it:\n```python\nx = 1\n```")
+        return super().__call__(program_id, code, validation, analysis=analysis,
+                                prior_code=prior_code, history=history)
+
+
 class ScriptedRepairer:
     """Returns the given scripts in order; an exception instance is raised instead of returned."""
 
@@ -66,8 +84,9 @@ class ScriptedRepairer:
 
 @pytest.fixture
 def run(tmp_path):
-    def _run(first_reply, *repairs, translation_reply=None):
-        validator, corrector, repairer = FakeValidator(), FakeCorrector(), ScriptedRepairer(*repairs)
+    def _run(first_reply, *repairs, translation_reply=None, corrector=None):
+        validator, repairer = FakeValidator(), ScriptedRepairer(*repairs)
+        corrector = corrector or FakeCorrector()
         reply = translation_reply if translation_reply is not None else f"```python\n{first_reply}```"
         app = build_graph(FakeListChatModel(responses=["## Analysis", reply]), mode="fix_loop",
                           validator=validator, corrector=corrector, repairer=repairer,
@@ -140,6 +159,26 @@ def test_translation_without_code_block_escalates(run):
 def test_repair_without_code_block_escalates_with_best_attempt(run):
     state, *_ = run(ONE_FAILING, ValueError("no code block"))
     assert state["status"] == "ESCALATED" and state["code"] == ONE_FAILING
+
+
+def test_rejected_correction_is_retried(run, tmp_path):
+    state, _, corrector, repairer = run(ONE_FAILING, GOOD, corrector=RejectingCorrector(rejections=1))
+    assert (state["status"], state["attempt"], state["corrections"]) == ("PASSED", 2, 1)
+    assert len(corrector.calls) == 2
+    attempt2 = tmp_path / "runs" / "r1" / "program0" / "attempt-2" / "ai"
+    assert "```python" in (attempt2 / "rejected_correction-1.md").read_text()
+    assert repairer.prompts == [f"REPAIR PROMPT for {ONE_FAILING.strip()}"]
+
+
+def test_correction_rejected_every_try_escalates_with_best_attempt(run, tmp_path):
+    state, _, corrector, repairer = run(ONE_FAILING, corrector=RejectingCorrector(rejections=99))
+    assert state["status"] == "ESCALATED" and state["code"] == ONE_FAILING and state["attempt"] == 1
+    assert len(corrector.calls) == 2 and repairer.prompts == []
+    program = tmp_path / "runs" / "r1" / "program0"
+    escalation = json.loads((program / "escalation.json").read_text())
+    assert escalation["reason"] == "CORRECTION_FAILED" and escalation["best_attempt"] == 1
+    assert sorted(f.name for f in (program / "attempt-2" / "ai").glob("rejected_*")) == [
+        "rejected_correction-1.md", "rejected_correction-2.md"]
 
 
 def test_baseline_is_single_pass(tmp_path):

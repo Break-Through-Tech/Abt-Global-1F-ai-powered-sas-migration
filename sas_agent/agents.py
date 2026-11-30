@@ -72,7 +72,10 @@ class Corrector(Protocol):
         self, program_id: str, code: str, validation: dict, *,
         analysis: str, prior_code: dict[str, str], history: list[dict],
     ) -> str:
-        """Return the repair prompt for the Translator. Never returns code."""
+        """Return the repair prompt for the Translator. Never returns code.
+
+        Raise ValueError if the reply is not usable instructions; the harness retries, then escalates.
+        """
         ...
 
 

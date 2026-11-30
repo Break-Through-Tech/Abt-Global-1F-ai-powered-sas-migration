@@ -8,7 +8,7 @@ Two graphs share the analyze and translate nodes:
       analyze -> translate -> validate -> promote
   When validation fails, correct asks the Correction agent for a repair prompt, repair asks the
   Translator for a whole new script, and the new script is validated again, until it passes or a limit
-  is reached (escalate).
+  is reached (escalate). A rejected correction is retried config.CORRECTION_TRIES times, then escalates.
 
 Ownership (design doc 13.1): the graph, routing, limits, and run records belong to the orchestration
 subgroup. Validation, correction, and translation belong to their agents, which the graph calls through
@@ -118,6 +118,7 @@ TRANSITIONS: dict[tuple[str, str], str] = {
     ("validate", "VALID_FAIL"): "correct",
     ("correct", "CORRECTED"): "repair",
     ("correct", "LIMIT"): "escalate",
+    ("correct", "CORRECTION_FAILED"): "escalate",
     ("repair", "REPAIRED"): "validate",
     ("repair", "TRANSLATION_FAILED"): "escalate",
 }
@@ -251,12 +252,23 @@ def build_graph(
         # A regression is rejected: the correction starts from the best attempt instead (D-037).
         base = best if regressed else current
         view = ValidationView.of(base["validation"])
-        repair_prompt = corrector(
-            state["program_id"], base["code"], view.as_feedback(state["program_id"]),
-            analysis=state["analysis"], prior_code=state.get("prior_code", {}),
-            history=[{"program_id": state["program_id"], "rank": a["rank"]} for a in attempts],
-        )
         dirs = attempt_dirs(state, state["attempt"] + 1)
+        # A rejected reply (ValueError, e.g. code blocks instead of prose) is saved and retried; if every
+        # try is rejected, the program escalates instead of crashing the run.
+        for attempt_no in range(1, config.CORRECTION_TRIES + 1):
+            try:
+                repair_prompt = corrector(
+                    state["program_id"], base["code"], view.as_feedback(state["program_id"]),
+                    analysis=state["analysis"], prior_code=state.get("prior_code", {}),
+                    history=[{"program_id": state["program_id"], "rank": a["rank"]} for a in attempts],
+                )
+                break
+            except ValueError as e:
+                rejected = getattr(e, "reply", "")
+                (dirs.ai / f"rejected_correction-{attempt_no}.md").write_text(
+                    f"<!-- rejected: {type(e).__name__}: {e} -->\n\n{rejected}")
+        else:
+            return {**updates, "event": "CORRECTION_FAILED"}
         (dirs.ai / "repair_prompt.md").write_text(repair_prompt)
         _write_json(dirs.ai / "based_on.json", {"attempt": base["attempt"], "rank": base["validation"]["rank"]})
         return {**updates, "event": "CORRECTED", "repair_prompt": repair_prompt, "corrections": state["corrections"] + 1}
