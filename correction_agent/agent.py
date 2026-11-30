@@ -81,7 +81,7 @@ def correct(
         sas_file=program.sas_file,
         sas_code=program.path.read_text(encoding="utf-8", errors="replace"),
         macros=config.MACROS_FILE.read_text(encoding="utf-8", errors="replace"),
-        contract=prompts.RUNTIME_CONTRACT.format(outputs=", ".join(program.outputs)),
+        contract=prompts.runtime_contract(program),
         prior=prompts.format_prior(prior_code or {}),
         analysis=analysis,
         code=code,

@@ -94,7 +94,7 @@ def llm_review(llm: BaseChatModel, program_id: str, code: str, findings: str) ->
     prompt = REVIEW_PROMPT.format(
         sas_file=program.sas_file,
         tool_findings=findings or "None: the script runs and every output matches SAS.",
-        contract=prompts.RUNTIME_CONTRACT.format(outputs=", ".join(program.outputs)),
+        contract=prompts.runtime_contract(program),
         sas=number_lines(program.path.read_text(errors="replace")),
         macros=number_lines(harness.MACROS_FILE.read_text(errors="replace")),
         code=number_lines(code),

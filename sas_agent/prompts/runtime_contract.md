@@ -8,4 +8,5 @@ Runtime contract for the Python script you write:
 - Ignore LIBNAME / %INCLUDE / path %LET statements; the contract above replaces them.
 - Allowed libraries: the Python standard library, pandas, and numpy. A script that imports anything else is rejected before it runs.
 - Do not print data values.
+- Column order is enforced: each output must have the same column names (case-sensitive) in the same order as the SAS dataset. pandas does not reproduce SAS's variable order (SET variables first, then new variables in the order they are first assigned, then RENAME/KEEP/DROP), so select each output's columns explicitly in SAS order before writing it, including an output with no rows.
 - Required outputs for this program: {outputs}

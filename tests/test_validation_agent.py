@@ -97,6 +97,10 @@ def test_column_differences_name_missing_extra_and_case():
     assert "expected score, got Score" in detail and "missing: total" in detail and "extra: extra" in detail
     count, detail = column_differences(["b", "a"], ["a", "b"])
     assert count == 2 and "position 1: expected a, got b" in detail
+    # Every out-of-place position is named, with the required order, so the fix needs no guessing.
+    assert "2 positions differ" in detail and "position 2: expected b, got a" in detail
+    count, detail = column_differences(["a", "c", "b", "d"], ["a", "b", "c", "d"])
+    assert count == 2 and "position 1" not in detail and "position 4" not in detail
 
 
 def test_compare_reports_each_kind_of_difference(expected):

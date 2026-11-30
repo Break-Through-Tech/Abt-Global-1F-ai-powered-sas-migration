@@ -192,7 +192,7 @@ def build_graph(
             sas_file=program.sas_file,                                  # SAS file name
             sas_code=program.path.read_text(errors="replace"),          # SAS program text
             macros=macros,                                              # Star_Macros.sas text
-            contract=prompts.RUNTIME_CONTRACT.format(outputs=", ".join(program.outputs)),  # I/O rules
+            contract=prompts.runtime_contract(program),  # I/O rules
             prior=prompts.format_prior(state.get("prior_code", {})),    # earlier programs' Python
         )
 

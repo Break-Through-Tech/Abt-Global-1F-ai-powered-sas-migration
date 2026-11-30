@@ -15,6 +15,11 @@ ANALYZE = load("analyze")                    # node 1: analyze the SAS program
 TRANSLATE = load("translate")                # node 2: write the Python script
 
 
+def runtime_contract(program) -> str:
+    """runtime_contract.md filled in for a config.SasProgram."""
+    return RUNTIME_CONTRACT.format(outputs=", ".join(program.outputs))
+
+
 def format_prior(prior_code: dict[str, str]) -> str:
     if not prior_code:
         return ""

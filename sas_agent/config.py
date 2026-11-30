@@ -13,6 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(REPO_ROOT / ".env")
 SAS_PROGRAMS_DIR = REPO_ROOT / "data" / "Project_1" / "SAS Programs"
 MACROS_FILE = SAS_PROGRAMS_DIR / "Star_Macros.sas"
+SAS_RESULTS_DIR = REPO_ROOT / "data" / "Project_1" / "SAS Output"  # SAS results (.sas7bdat) the Validation agent compares with
 INPUT_DATASET = REPO_ROOT / "data" / "Project_1" / "Starrating" / "alldata_2025jul.sas7bdat"  # what SAS read
 
 MIGRATED_DIR = REPO_ROOT / "migrated"  # promoted translations only: passed the comparator (D-051)
@@ -26,6 +27,8 @@ MODEL = os.getenv("SAS_AGENT_MODEL", "google_genai:gemini-3.8-flash")
 # that do not improve on the best attempt (the stuck rule).
 MAX_CORRECTIONS = 3
 MAX_NO_IMPROVEMENT = 2
+# Tries per correction when the Correction agent's reply is rejected (e.g. it contains code blocks).
+CORRECTION_TRIES = 2
 
 # Tries per correction when the Correction agent's reply is rejected (e.g. it contains code blocks).
 CORRECTION_TRIES = 2
