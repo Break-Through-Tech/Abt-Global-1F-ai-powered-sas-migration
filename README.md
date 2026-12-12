@@ -34,8 +34,6 @@ The objective is to build a system that automates the migration of SAS data proc
 
 Many organizations continue to rely on SAS softwares which are costly. Migrating these systems to Python often requires significant manual effort for code translation, testing, validation, and documentation. This project explores how Agentic AI can help automate portions of that workflow while maintaining accuracy and transparency.
 
-A successful solution could provide a reusable framework for migrating legacy SAS workflows, reducing modernization effort, preserving valuable business knowledge, and helping organizations transition to more accessible and scalable Python-based analytics platforms.
-
 ---
 
 ## 📊 **Data Exploration**
@@ -105,12 +103,12 @@ This project leverages pre-trained Large Language Models (LLMs) within an Agenti
 
 ---
 
-## 📄 **References** (Optional but encouraged)
+## 📄 **References**
 
 Ng, Andrew. “Agentic Design Patterns Part 1: Four AI Agent Strategies That Improve GPT-4 and GPT-3.5 Performance.” DeepLearning.AI, 20 Mar. 2024, https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance. Accessed 12 Dec. 2026.
 
 ---
 
-## 🙏 **Acknowledgements** (Optional but encouraged)
+## 🙏 **Acknowledgements**
 
 We thank Aram and Sameer so much for their help throughout this project.
