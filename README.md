@@ -107,10 +107,10 @@ This project leverages pre-trained Large Language Models (LLMs) within an Agenti
 
 ## 📄 **References** (Optional but encouraged)
 
-Cite relevant papers, articles, or resources that supported your project.
+(https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance)
 
 ---
 
 ## 🙏 **Acknowledgements** (Optional but encouraged)
 
-Thank your Challenge Advisor, host company representatives, TA, and others who supported your project.
+We thank Aram and Sameer so much for their help throughout this project.
