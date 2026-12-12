@@ -107,7 +107,7 @@ This project leverages pre-trained Large Language Models (LLMs) within an Agenti
 
 ## 📄 **References** (Optional but encouraged)
 
-(https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance)
+Ng, Andrew. “Agentic Design Patterns Part 1: Four AI Agent Strategies That Improve GPT-4 and GPT-3.5 Performance.” DeepLearning.AI, 20 Mar. 2024, https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance. Accessed 12 Dec. 2026.
 
 ---
 
