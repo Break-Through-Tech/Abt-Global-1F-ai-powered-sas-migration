@@ -9,6 +9,10 @@ documentation/
 __pycache__/
 .pytest_cache/
 
+#web interface (frontend/): dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
 #editor settings
 .vscode/
 

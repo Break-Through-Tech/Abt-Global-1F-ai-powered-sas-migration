@@ -14,7 +14,7 @@
 |  Haluk Yuzukirmizi |  @hyuzukirmizi  |  Contributor  |
 |  James Lacoste      | @JLac17    | Contributor          |
 |  Varun Kini    | @vkini19    | Contributor    |
-
+| Andrew Ikemoto | @andtheroo | Contributor |
 
 ---
 
@@ -82,6 +82,20 @@ This project leverages pre-trained Large Language Models (LLMs) within an Agenti
 - SAS source code, including DATA steps, PROC SQL statements, and macro logic.
 - Input datasets and intermediate outputs generated throughout the SAS pipeline.
 - Validation metrics such as row counts, column statistics, and aggregate measures.
+
+### Web Interface
+**SAS Migration Studio** is a browser front end for the agents: start a run, watch each program move
+through analyze → translate → validate → correct, review every attempt (verdict, failing checks, code
+review, script diff, repair prompt), compare SAS and migrated Python side by side, and write the analyst
+documentation. A React app (`frontend/`) talks to a small FastAPI server (`webapp/`) that runs the same
+CLI commands as above.
+
+```bash
+cd frontend && npm install && npm run build && cd ..
+uv run python -m webapp          # then open http://127.0.0.1:8000
+```
+
+See [webapp/README.md](webapp/README.md) for development and details.
 
 ---
 
